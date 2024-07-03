@@ -24,7 +24,7 @@ architecture rtl of audio_buffer_output is
 begin
     
     serial_output <= pin_out;
-    
+
     process(sclk)
     begin
         if rising_edge(sclk) then
@@ -38,7 +38,7 @@ begin
             if buffer_valid = '1' then
                 buffered_audio    <= audio_buffer;
                 -- breathing room to output previous buffer
-                buffered_audior_r <= buffered_audio;
+                buffered_audio_r  <= buffered_audio;
             end if;        
         end if;
     end process;
