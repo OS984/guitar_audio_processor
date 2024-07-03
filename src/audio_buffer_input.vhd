@@ -18,6 +18,7 @@ end entity audio_buffer_input;
 architecture rtl of audio_buffer_input is
     signal buffered_audio  : std_logic_vector(audio_buffer'range);
     signal sample_position : integer := 0;
+    signal lrck_r          : std_logic := '0';
 begin
 
     process(sclk)
