@@ -1,0 +1,126 @@
+library ieee;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
+
+use processor_parameters_pkg.all;
+
+entity guitar_processor_top is
+    port (
+        clk          : in std_logic;
+        board_switch : in std_logic;
+        
+        ad_sdout     : in std_logic;     
+        da_sdin      : out std_logic;
+        
+        da_mclk      : out std_logic;
+        ad_mclk      : out std_logic;
+        da_sclk      : out std_logic;
+        ad_sclk      : out std_logic;
+        da_lrck      : out std_logic;
+        ad_lrck      : out std_logic;
+        led          : out std_logic;
+        led2         : out std_logic
+    );
+end entity guitar_processor_top;
+
+architecture rtl of guitar_processor_top is
+    
+    signal reset_sig              : std_logic := '0';
+    signal mclk                   : std_logic;
+    signal mclk_good              : std_logic := '0';
+    signal sclk                   : std_logic := '0';
+    signal lrck                   : std_logic := '0';
+    signal buffered_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal buffered_input_valid   : std_logic := '0';
+    signal buffered_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal buffered_output_valid  : std_logic := '0';
+
+    -- Clock wizard IP core
+    component clk_wiz_0
+    port (
+        clk_in1           : in     std_logic;
+        reset             : in     std_logic;
+        clk_out1          : out    std_logic;
+        locked            : out    std_logic
+    );
+    end component;
+
+begin
+    
+    -- Clock generation and pinning --
+
+    da_mclk <= mclk;
+    ad_mclk <= mclk;
+    da_sclk <= sclk;
+    ad_sclk <= sclk;
+    da_lrck <= lrck;
+    ad_lrck <= lrck;
+
+    gen_mclk : clk_wiz_0
+    port map (
+        clk_in1  => clk,
+        reset    => reset_sig,
+        clk_out1 => mclk,
+        locked   => mclk_good
+    );
+    
+    gen_sclk: process(mclk)
+    variable edge_counter : unsigned(SCLK_COUNTER_BITS - 1 downto 0) := (others => '0');
+    begin
+        if rising_edge(mclk) then
+            if mclk_good = '1' then
+                led <= '1';
+                edge_counter := edge_counter + 1;
+                if edge_counter = 0 then
+                    led2 <= '1';
+                    sclk <= not sclk;
+                end if;
+            end if;
+        end if;
+    end process gen_sclk;
+
+    gen_lrck: process(sclk)
+    variable edge_counter : unsigned(LRCK_COUNTER_BITS - 1 downto 0) := (others => '0');
+    begin
+        if falling_edge(sclk) then
+            edge_counter := edge_counter + 1;
+            if edge_counter = 0 then
+                lrck <= not lrck;
+            end if;
+        end if;
+    end process gen_lrck;
+
+    -- Audio Processing Entities --
+
+    -- -- For now, just do a basic pass-through
+    -- process(sclk)
+    -- begin
+    --     if falling_edge(sclk) then
+    --         da_sdin <= ad_sdout;
+    --     end if;
+    -- end process;
+
+    audio_buffer_in : entity work.audio_buffer_input
+    port map (
+
+        serial_input => ad_sdout,
+        sclk         => sclk,
+        lrck         => lrck,
+
+        audio_buffer => buffered_input,
+        valid        => buffered_input_valid
+    );
+
+    audio_buffer_out : entity work.audio_buffer_output
+    port map (
+        
+        audio_buffer  => buffered_output,
+        buffer_valid  => buffered_output_valid,
+        sclk          => sclk,
+        lrck          => lrck,
+
+        serial_output => da_sdin
+    );
+    
+
+end architecture rtl;
