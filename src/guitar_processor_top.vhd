@@ -111,6 +111,10 @@ begin
         valid        => buffered_input_valid
     );
 
+    -- passthrough
+    buffered_output       <= buffered_input;
+    buffered_output_valid <= buffered_input_valid;
+    
     audio_buffer_out : entity work.audio_buffer_output
     port map (
         
