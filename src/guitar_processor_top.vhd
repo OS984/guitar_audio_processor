@@ -3,7 +3,8 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
 use work.processor_parameters_pkg.all;
-
+use work.audio_buffer_output.all;
+use work.audio_buffer_input.all;
 entity guitar_processor_top is
     port (
         clk          : in std_logic;

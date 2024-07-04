@@ -4,7 +4,7 @@ use IEEE.numeric_std.all;
 
 package processor_parameters_pkg is
     
-    constant MONO_BITDEPTH     : integer := 24;
+    constant MONO_BITDEPTH     : integer := 32;
     
     -- MCLK / SCLK period  = 2 ^ (SLCK_COUNTER_BITS + 1) 
     constant SCLK_COUNTER_BITS : integer := 2;
