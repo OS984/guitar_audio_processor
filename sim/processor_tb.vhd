@@ -25,12 +25,9 @@ begin
         if rising_edge(sclk) then
             sclk_counter := sclk_counter + 1;
             buffered_output_valid <= '0';
-            if sclk_counter = 7 then
-                buffered_output <= (others => '0');
+            if sclk_counter = 13 then
                 buffered_output_valid <= '1';
-            elsif sclk_counter = 13 then
-                buffered_output_valid <= '1';
-                buffered_output <= (others => '1');
+                buffered_output <= (0 => '1', 32 => '1', others => '0');
             end if;
         end if;
     end process;
