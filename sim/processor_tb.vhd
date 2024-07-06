@@ -16,6 +16,8 @@ architecture rtl of processor_tb is
     signal serial_out             : std_logic := '0';
     signal buffered_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal buffered_output_valid  : std_logic := '0';
+    signal test_buffer            : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+    signal test_valid             : std_logic;
 begin
 
     -- set stuff to test
@@ -66,6 +68,16 @@ begin
         sclk          => sclk,
         lrck          => lrck,
         serial_output => serial_out
+    );
+
+   audio_buffer_in : entity work.audio_buffer_input
+    port map (
+        serial_input  => serial_out,
+        sclk          => sclk,
+        lrck          => lrck,
+
+        audio_buffer  => test_buffer,
+        valid         => test_valid
     );
 
 end architecture rtl;
