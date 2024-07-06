@@ -44,14 +44,15 @@ begin
     process(sclk)
     begin
         if falling_edge(sclk) then
-            buffer_valid <= '0';
+            valid <= '0';
             if out_sync = '1' then
                 sample_position   <= sample_position + 1;
                 sample_position_r <= sample_position;
                 if sample_position = 2 * MONO_BITDEPTH - 1 then
                     sample_position <= 0;
                 elsif sample_position = 0 then
-                    buffer_valid    <= '1';
+                    valid        <= '1';
+                    audio_buffer <= buffered_audio;   
                 end if;
                 buffered_audio(2 * MONO_BITDEPTH - 1 - sample_position_r) <= serial_input;
             end if;
