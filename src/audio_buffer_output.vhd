@@ -21,7 +21,6 @@ architecture rtl of audio_buffer_output is
     signal buffered_audio    : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal pin_out           : std_logic := '0';
     signal sample_position   : integer := 0;
-    signal sample_position_r : integer := 0;
     signal out_sync          : std_logic := '0';
     signal outputting        : std_logic := '0'; --debug
 begin
@@ -58,7 +57,6 @@ begin
         if falling_edge(sclk) then
             if out_sync = '1' then
                 sample_position   <= sample_position + 1;
-                sample_position_r <= sample_position;
                 if sample_position = 2 * MONO_BITDEPTH - 1 then
                     sample_position <= 0;
                 end if;
