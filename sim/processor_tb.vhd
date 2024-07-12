@@ -14,6 +14,7 @@ architecture rtl of processor_tb is
     signal sclk                   : std_logic := '0';
     signal lrck                   : std_logic := '0';
     signal serial_out             : std_logic := '0';
+    signal final_out              : std_logic := '0';
     signal buffered_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal buffered_output_valid  : std_logic := '0';
     signal test_buffer            : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
@@ -24,12 +25,11 @@ begin
     process(sclk)
         variable sclk_counter : integer := 0;
     begin
-        if rising_edge(sclk) then
+        if falling_edge(sclk) then
             sclk_counter := sclk_counter + 1;
-            buffered_output_valid <= '0';
-            if sclk_counter = 13 then
-                buffered_output_valid <= '1';
-                buffered_output <= (0 => '1', 32 => '1', others => '0');
+            serial_out <= '0';
+            if sclk_counter = 200 or sclk_counter = 202 or sclk_counter = 204 then
+                serial_out <= '1';
             end if;
         end if;
     end process;
@@ -61,16 +61,7 @@ begin
             end if;
     end process gen_lrck;
 
-    audio_buffer_out : entity work.audio_buffer_output
-    port map (
-        audio_buffer  => buffered_output,
-        buffer_valid  => buffered_output_valid,
-        sclk          => sclk,
-        lrck          => lrck,
-        serial_output => serial_out
-    );
-
-   audio_buffer_in : entity work.audio_buffer_input
+    audio_buffer_in : entity work.audio_buffer_input
     port map (
         serial_input  => serial_out,
         sclk          => sclk,
@@ -79,5 +70,15 @@ begin
         audio_buffer  => test_buffer,
         valid         => test_valid
     );
+
+    audio_buffer_out : entity work.audio_buffer_output
+    port map (
+        audio_buffer  => test_buffer,
+        buffer_valid  => test_valid,
+        sclk          => sclk,
+        lrck          => lrck,
+        serial_output => final_out
+    );
+
 
 end architecture rtl;

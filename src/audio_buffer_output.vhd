@@ -19,6 +19,7 @@ end entity audio_buffer_output;
 architecture rtl of audio_buffer_output is
     signal lrck_r            : std_logic := '0';
     signal buffered_audio    : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal to_output         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal pin_out           : std_logic := '0';
     signal sample_position   : integer := 0;
     signal out_sync          : std_logic := '0';
@@ -30,8 +31,16 @@ begin
     process(buffer_valid)
     begin
         if rising_edge(buffer_valid) then
-            -- provide some breathing room for us to put out the next buffer
             buffered_audio <= audio_buffer;
+        end if;
+    end process;
+
+    process(sclk)
+    begin
+        if rising_edge(sclk) then
+            if sample_position = 2 * MONO_BITDEPTH - 1 then
+                to_output <= buffered_audio;
+            end if;
         end if;
     end process;
 
@@ -60,7 +69,7 @@ begin
                 if sample_position = 2 * MONO_BITDEPTH - 1 then
                     sample_position <= 0;
                 end if;
-                pin_out <= buffered_audio(2 * MONO_BITDEPTH - 1 - sample_position);
+                pin_out <= to_output(2 * MONO_BITDEPTH - 1 - sample_position);
                 outputting <= '1';
             end if;
         end if;
