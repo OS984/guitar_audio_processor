@@ -23,6 +23,7 @@ architecture rtl of audio_buffer_output is
     signal sample_position   : integer := 0;
     signal sample_position_r : integer := 0;
     signal out_sync          : std_logic := '0';
+    signal outputting        : std_logic := '0'; --debug
 begin
     
     serial_output <= pin_out;
@@ -53,6 +54,7 @@ begin
 
     mark_buffer_data : process(sclk)
     begin
+        outputting <= '0';
         if falling_edge(sclk) then
             if out_sync = '1' then
                 sample_position   <= sample_position + 1;
@@ -60,7 +62,8 @@ begin
                 if sample_position = 2 * MONO_BITDEPTH - 1 then
                     sample_position <= 0;
                 end if;
-                pin_out <= buffered_audio(2 * MONO_BITDEPTH - 1 - sample_position_r);
+                pin_out <= buffered_audio(2 * MONO_BITDEPTH - 1 - sample_position);
+                outputting <= '1';
             end if;
         end if;
     end process;
