@@ -28,7 +28,7 @@ begin
         if falling_edge(sclk) then
             sclk_counter := sclk_counter + 1;
             serial_out <= '0';
-            if sclk_counter = 200 or sclk_counter = 202 or sclk_counter = 204 then
+            if sclk_counter = 193 or sclk_counter = 195 or sclk_counter = 197 then
                 serial_out <= '1';
             end if;
         end if;

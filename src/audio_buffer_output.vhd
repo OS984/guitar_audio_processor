@@ -35,6 +35,7 @@ begin
         end if;
     end process;
 
+    -- queue up incoming buffer
     process(sclk)
     begin
         if rising_edge(sclk) then
@@ -51,7 +52,7 @@ begin
         end if;
     end process;
 
-    sync_channel : process(sclk)
+    sync_frame : process(sclk)
     begin
         if rising_edge(sclk) then
             if lrck_r /= lrck and lrck = '0' then

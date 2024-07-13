@@ -19,8 +19,7 @@ entity guitar_processor_top is
         ad_sclk      : out std_logic;
         da_lrck      : out std_logic;
         ad_lrck      : out std_logic;
-        led          : out std_logic;
-        led2         : out std_logic
+        led          : out std_logic_vector(15 downto 0)
     );
 end entity guitar_processor_top;
 
@@ -70,10 +69,8 @@ begin
     begin
         if rising_edge(mclk) then
             if mclk_good = '1' then
-                led <= '1';
                 edge_counter := edge_counter + 1;
                 if edge_counter = 0 then
-                    led2 <= '1';
                     sclk <= not sclk;
                 end if;
             end if;
@@ -91,16 +88,6 @@ begin
         end if;
     end process gen_lrck;
 
-    -- Audio Processing Entities --
-
-    -- -- For now, just do a basic pass-through
-    -- process(sclk)
-    -- begin
-    --     if falling_edge(sclk) then
-    --         da_sdin <= ad_sdout;
-    --     end if;
-    -- end process;
-
     audio_buffer_in : entity work.audio_buffer_input
     port map (
 
@@ -113,8 +100,22 @@ begin
     );
 
     -- passthrough
-    buffered_output       <= buffered_input;
+    buffered_output <= buffered_input;
     buffered_output_valid <= buffered_input_valid;
+
+    -- trace packets - remember it's in 2's complement!
+    process(buffered_output_valid)
+    begin
+        if rising_edge(buffered_output_valid) then
+            if buffered_input(63) = '1' then
+                led <= not buffered_output(62 downto 47);
+            else
+                led <= buffered_output(62 downto 47);
+            end if;
+        end if;
+    end process;
+   
+    
     
     audio_buffer_out : entity work.audio_buffer_output
     port map (
