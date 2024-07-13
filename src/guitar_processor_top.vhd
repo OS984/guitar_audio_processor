@@ -3,8 +3,6 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
 use work.processor_parameters_pkg.all;
---use work.audio_buffer_output.all;
---use work.audio_buffer_input.all;
 entity guitar_processor_top is
     port (
         clk          : in std_logic;
@@ -99,15 +97,30 @@ begin
         valid        => buffered_input_valid
     );
 
-    -- passthrough
-    buffered_output <= buffered_input;
-    buffered_output_valid <= buffered_input_valid;
+    ---------------------- PROCESSING -----------------------
+    
+    
+    bitcrusher : entity work.bitlimiter
+    generic map (
+        LOWER_BOUND_L   => 25,
+        LOWER_BOUND_R   => 25
+    )
+    port map (
+        sclk            => sclk,
+        input_buffer    => buffered_input, 
+        input_valid     => buffered_input_valid,
+        output_buffer   => buffered_output,
+        output_valid    => buffered_output_valid
+    );
+
+
+    ---------------------------------------------------------
 
     -- trace packets - remember it's in 2's complement!
     process(buffered_output_valid)
     begin
         if rising_edge(buffered_output_valid) then
-            if buffered_input(63) = '1' then
+            if buffered_output(63) = '1' then
                 led <= not buffered_output(62 downto 47);
             else
                 led <= buffered_output(62 downto 47);
