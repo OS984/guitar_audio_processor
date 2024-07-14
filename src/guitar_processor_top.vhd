@@ -33,6 +33,19 @@ architecture rtl of guitar_processor_top is
     signal buffered_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal buffered_output_valid  : std_logic := '0';
 
+
+    -- bitcrushing
+    signal bitcrusher_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal bitcrusher_input_valid   : std_logic := '0';
+    signal bitcrusher_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal bitcrusher_output_valid  : std_logic := '0';
+
+    -- bitlimiting
+    signal bitlimiter_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal bitlimiter_input_valid   : std_logic := '0';
+    signal bitlimiter_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal bitlimiter_output_valid  : std_logic := '0';
+
     -- Clock wizard IP core
     component clk_wiz_0
     port (
@@ -98,21 +111,43 @@ begin
     );
 
     ---------------------- PROCESSING -----------------------
-    
-    
-    bitcrusher : entity work.bitlimiter
+    bitcrusher_input       <= buffered_input;
+    bitcrusher_input_valid <= buffered_input_valid;
+
+    bitcrusher : entity work.bitcrusher
     generic map (
-        LOWER_BOUND_L   => 25,
-        LOWER_BOUND_R   => 25
+        BINARY_REDUCTION => 1
+    )
+    port map (
+        sclk => sclk,
+        input_buffer    => bitcrusher_input,
+        input_valid     => bitcrusher_input_valid,
+        output_buffer   => bitcrusher_output,
+        output_valid    => bitcrusher_output_valid
+    ); 
+
+    bitlimiter_input       <= bitcrusher_output;
+    bitlimiter_input_valid <= bitcrusher_output_valid;
+
+    bitlimiter : entity work.bitlimiter
+    generic map (
+        LOWER_BOUND_L   => 24,
+        LOWER_BOUND_R   => 24,
+        UPPER_BOUND_L   => 26,
+        UPPER_BOUND_R   => 26
     )
     port map (
         sclk            => sclk,
-        input_buffer    => buffered_input, 
-        input_valid     => buffered_input_valid,
-        output_buffer   => buffered_output,
-        output_valid    => buffered_output_valid
+        input_buffer    => bitlimiter_input, 
+        input_valid     => bitlimiter_input_valid,
+        output_buffer   => bitlimiter_output,
+        output_valid    => bitlimiter_output_valid
     );
 
+    -- output in mono to fix whatever is going on in the right channel
+    buffered_output(63 downto 32) <= bitlimiter_output(63 downto 32);
+    buffered_output(31 downto 0)  <= (others => '0');
+    buffered_output_valid <= bitlimiter_output_valid;
 
     ---------------------------------------------------------
 
