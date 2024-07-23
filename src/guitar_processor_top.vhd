@@ -144,10 +144,21 @@ begin
         output_valid    => bitlimiter_output_valid
     );
 
-    -- output in mono to fix whatever is going on in the right channel
-    buffered_output(63 downto 32) <= bitlimiter_output(63 downto 32);
-    buffered_output(31 downto 0)  <= (others => '0');
-    buffered_output_valid <= bitlimiter_output_valid;
+    bypass_mux : process
+    begin
+
+        -- always kill unused right channel
+        buffered_output(31 downto 0)  <= (others => '0');
+        
+        if board_switch = '1' then
+            buffered_output(63 downto 32) <= buffered_input(63 downto 32);
+            buffered_output_valid <= buffered_input_valid;
+        else
+            buffered_output(63 downto 32) <= bitlimiter_output(63 downto 32);
+            buffered_output_valid <= bitlimiter_output_valid;
+        end if;
+    end process;
+    
 
     ---------------------------------------------------------
 
