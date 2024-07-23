@@ -111,39 +111,10 @@ begin
     );
 
     ---------------------- PROCESSING -----------------------
-    bitcrusher_input       <= buffered_input;
-    bitcrusher_input_valid <= buffered_input_valid;
-
-    bitcrusher : entity work.bitcrusher
-    generic map (
-        BINARY_REDUCTION => 1
-    )
-    port map (
-        sclk => sclk,
-        input_buffer    => bitcrusher_input,
-        input_valid     => bitcrusher_input_valid,
-        output_buffer   => bitcrusher_output,
-        output_valid    => bitcrusher_output_valid
-    ); 
-
-    bitlimiter_input       <= bitcrusher_output;
-    bitlimiter_input_valid <= bitcrusher_output_valid;
-
-    bitlimiter : entity work.bitlimiter
-    generic map (
-        LOWER_BOUND_L   => 24,
-        LOWER_BOUND_R   => 24,
-        UPPER_BOUND_L   => 26,
-        UPPER_BOUND_R   => 26
-    )
-    port map (
-        sclk            => sclk,
-        input_buffer    => bitlimiter_input, 
-        input_valid     => bitlimiter_input_valid,
-        output_buffer   => bitlimiter_output,
-        output_valid    => bitlimiter_output_valid
-    );
-
+    
+    
+    
+    -------------------------- BYPASS -----------------------------
     bypass_mux : process
     begin
 
@@ -160,7 +131,7 @@ begin
     end process;
     
 
-    ---------------------------------------------------------
+    ----------------------------------------------------------------
 
     -- trace packets - remember it's in 2's complement!
     process(buffered_output_valid)
