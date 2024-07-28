@@ -32,7 +32,7 @@ architecture rtl of guitar_processor_top is
     signal buffered_input_valid   : std_logic := '0';
     signal buffered_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal buffered_output_valid  : std_logic := '0';
-
+    
 
     -- bitcrushing
     signal bitcrusher_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
@@ -45,6 +45,10 @@ architecture rtl of guitar_processor_top is
     signal bitlimiter_input_valid   : std_logic := '0';
     signal bitlimiter_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal bitlimiter_output_valid  : std_logic := '0';
+
+    -- hardlimiter
+    signal hardlimiter_output       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+    signal hardlimiter_output_valid : std_logic;
 
     -- Clock wizard IP core
     component clk_wiz_0
@@ -112,7 +116,19 @@ begin
 
     ---------------------- PROCESSING -----------------------
     
-    
+    hardlimiter_processor : entity work.hard_limiter
+    generic map (
+        LIMIT => (25 => '1', others => '0')
+    )
+    port map (
+        sclk             => sclk,
+
+        buffer_in        => buffered_input,
+        buffer_in_valid  => buffered_input_valid,
+
+        buffer_out       => hardlimiter_output,
+        buffer_out_valid => hardlimiter_output_valid
+    );
     
     -------------------------- BYPASS -----------------------------
     bypass_mux : process
@@ -125,8 +141,8 @@ begin
             buffered_output(63 downto 32) <= buffered_input(63 downto 32);
             buffered_output_valid <= buffered_input_valid;
         else
-            buffered_output(63 downto 32) <= bitlimiter_output(63 downto 32);
-            buffered_output_valid <= bitlimiter_output_valid;
+            buffered_output(63 downto 32) <= hardlimiter_output(63 downto 32);
+            buffered_output_valid <= hardlimiter_output_valid;
         end if;
     end process;
     
