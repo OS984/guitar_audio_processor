@@ -47,8 +47,8 @@ architecture rtl of guitar_processor_top is
     signal bitlimiter_output_valid  : std_logic := '0';
 
     -- hardlimiter
-    signal hardlimiter_output       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
-    signal hardlimiter_output_valid : std_logic;
+    signal softlimiter_output       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+    signal softlimiter_output_valid : std_logic;
 
     -- Clock wizard IP core
     component clk_wiz_0
@@ -116,7 +116,7 @@ begin
 
     ---------------------- PROCESSING -----------------------
     
-    hardlimiter_processor : entity work.hard_limiter
+    softlimiter_processor : entity work.soft_limiter
     generic map (
         LIMIT => (25 => '1', others => '0')
     )
@@ -126,8 +126,8 @@ begin
         buffer_in        => buffered_input,
         buffer_in_valid  => buffered_input_valid,
 
-        buffer_out       => hardlimiter_output,
-        buffer_out_valid => hardlimiter_output_valid
+        buffer_out       => softlimiter_output,
+        buffer_out_valid => softlimiter_output_valid
     );
     
     -------------------------- BYPASS -----------------------------
@@ -141,8 +141,8 @@ begin
             buffered_output(63 downto 32) <= buffered_input(63 downto 32);
             buffered_output_valid <= buffered_input_valid;
         else
-            buffered_output(63 downto 32) <= hardlimiter_output(63 downto 32);
-            buffered_output_valid <= hardlimiter_output_valid;
+            buffered_output(63 downto 32) <= softlimiter_output(63 downto 32);
+            buffered_output_valid <= softlimiter_output_valid;
         end if;
     end process;
     
