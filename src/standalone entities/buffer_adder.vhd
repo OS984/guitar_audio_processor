@@ -5,7 +5,7 @@ use work.processor_parameters_pkg.all;
 
 entity buffer_adder is
     generic (
-        LIMIT : unsigned(MONO_BITDEPTH - 2 downto 0) := (26 => '1', others => '0')
+        BUFFER_2_SHIFT     : positive := 0
     );
     port (
 
@@ -22,11 +22,11 @@ entity buffer_adder is
 end entity buffer_adder;
 
 architecture rtl of buffer_adder is
-    signal working_buffer_L_1    : std_logic_vector(MONO_BITDEPTH - 2 downto 0) := (others => '0');
-    signal working_buffer_R_1    : std_logic_vector(MONO_BITDEPTH - 2 downto 0) := (others => '0');
-    signal working_buffer_L_2    : std_logic_vector(MONO_BITDEPTH - 2 downto 0) := (others => '0');
-    signal working_buffer_R_2    : std_logic_vector(MONO_BITDEPTH - 2 downto 0) := (others => '0');
-    signal operation_completed : std_logic := '0';
+    signal working_buffer_L_1    : signed(MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal working_buffer_R_1    : signed(MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal working_buffer_L_2    : signed(MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal working_buffer_R_2    : signed(MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal operation_completed   : std_logic := '0';
 begin
     
     process(sclk)
@@ -37,44 +37,29 @@ begin
             buffer_out_valid <= '0';
             
             if buffer_in_valid_1 = '1' and buffer_in_valid_2 = '1' then
-                -- format new buffer
-                working_buffer_L <= buffer_in(2 * MONO_BITDEPTH - 2 downto MONO_BITDEPTH);
-                sign_bit_L       <= buffer_in(2 * MONO_BITDEPTH - 1);
-                working_buffer_R <= buffer_in(MONO_BITDEPTH - 2 downto 0);
-                sign_bit_R       <= buffer_in(MONO_BITDEPTH - 1);
+                
+                -- format new buffers
+                working_buffer_L_1   <= signed(buffer_in(2 * MONO_BITDEPTH - 1 downto MONO_BITDEPTH));
+                working_buffer_R_1   <= signed(buffer_in(MONO_BITDEPTH - 1 downto 0));
+                working_buffer_L_2   <= signed(buffer_in(2 * MONO_BITDEPTH - 1 downto MONO_BITDEPTH));
+                working_buffer_R_2   <= signed(buffer_in(MONO_BITDEPTH - 1 downto 0));
 
                 -- output completed buffer
                 buffer_out_valid     <= '1';
-                buffer_out           <= sign_bit_L & working_buffer_L & sign_bit_R & working_buffer_R;
+                buffer_out           <= std_logic_vector(working_buffer_L_1) & std_logic_vector(working_buffer_R_1);
 
-                -- operate on buffer
+                -- operate on new buffers
                 operation_completed  <= '0';
             
             elsif operation_completed /= '1' then
 
-                -- for the sake of simplicity - let's just do a simple averaging to smooth out the peak
-                if sign_bit_L = '0' then
-                    if unsigned(working_buffer_L) > LIMIT then
-                        working_buffer_L <= std_logic_vector(shift_right(unsigned(working_buffer_L) + LIMIT, 1));
-                    end if;
-                else
-                    if unsigned(not working_buffer_L) > LIMIT then
-                        working_buffer_L <= not std_logic_vector( shift_right( (not unsigned(working_buffer_L)) + LIMIT, 1) );
-                    end if;
-                end if;
+                -- preserve buffer lengths - store result of addition in buffer_1
+                working_buffer_L_1   <= shift_right(working_buffer_L_1 + shift_right(working_buffer_L_2, BUFFER_2_SHIFT), 1);
+                working_buffer_R_1   <= shift_right(working_buffer_R_1 + shift_right(working_buffer_R_2, BUFFER_2_SHIFT), 1);
 
-                if sign_bit_R = '0' then
-                    if unsigned(working_buffer_R) > LIMIT then
-                        working_buffer_R <= std_logic_vector(shift_right(unsigned(working_buffer_R) + LIMIT, 1));
-                    end if;
-                else
-                    if unsigned(not working_buffer_R) > LIMIT then
-                        working_buffer_R <= not std_logic_vector( shift_right( (not unsigned(working_buffer_R)) + LIMIT, 1) );
-                    end if;
-                end if;
                 operation_completed <= '1';
-            end if;
 
+            end if;    
         end if;
     end process;
     
