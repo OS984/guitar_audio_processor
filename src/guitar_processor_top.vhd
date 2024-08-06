@@ -23,32 +23,18 @@ end entity guitar_processor_top;
 
 architecture rtl of guitar_processor_top is
     
-    signal reset_sig              : std_logic := '0';
-    signal mclk                   : std_logic;
-    signal mclk_good              : std_logic := '0';
-    signal sclk                   : std_logic := '0';
-    signal lrck                   : std_logic := '0';
-    signal buffered_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
-    signal buffered_input_valid   : std_logic := '0';
-    signal buffered_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
-    signal buffered_output_valid  : std_logic := '0';
-    
+    signal reset_sig               : std_logic := '0';
+    signal mclk                    : std_logic;
+    signal mclk_good               : std_logic := '0';
+    signal sclk                    : std_logic := '0';
+    signal lrck                    : std_logic := '0';
+    signal buffered_input          : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal buffered_input_valid    : std_logic := '0';
+    signal buffered_output         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
+    signal buffered_output_valid   : std_logic := '0';
 
-    -- bitcrushing
-    signal bitcrusher_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
-    signal bitcrusher_input_valid   : std_logic := '0';
-    signal bitcrusher_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
-    signal bitcrusher_output_valid  : std_logic := '0';
-
-    -- bitlimiting
-    signal bitlimiter_input         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
-    signal bitlimiter_input_valid   : std_logic := '0';
-    signal bitlimiter_output        : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
-    signal bitlimiter_output_valid  : std_logic := '0';
-
-    -- hardlimiter
-    signal softlimiter_output       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
-    signal softlimiter_output_valid : std_logic;
+    signal processing_output       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+    signal processing_output_valid : std_logic;
 
     -- Clock wizard IP core
     component clk_wiz_0
@@ -116,7 +102,16 @@ begin
 
     ---------------------- PROCESSING -----------------------
     
-    
+    flanging_inst : entity work.flanger
+    port map (
+        sclk             => sclk, 
+
+        buffer_in        => buffered_input,
+        buffer_in_valid  => buffered_input_valid,
+
+        buffer_out       => processing_output,
+        buffer_out_valid => processing_output_valid
+    );
     
     -------------------------- BYPASS -----------------------------
     bypass_mux : process
@@ -129,8 +124,8 @@ begin
             buffered_output(63 downto 32) <= buffered_input(63 downto 32);
             buffered_output_valid <= buffered_input_valid;
         else
-            buffered_output(63 downto 32) <= softlimiter_output(63 downto 32);
-            buffered_output_valid <= softlimiter_output_valid;
+            buffered_output(63 downto 32) <= processing_output(63 downto 32);
+            buffered_output_valid <= processing_output_valid;
         end if;
     end process;
     

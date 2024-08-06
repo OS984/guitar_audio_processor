@@ -11,8 +11,8 @@ entity flanger is
         buffer_in        : in std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
         buffer_in_valid  : in std_logic;
 
-        buffer_out       : in std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
-        buffer_out_valid : in std_logic;
+        buffer_out       : out std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+        buffer_out_valid : out std_logic
 
     );
 end entity flanger;

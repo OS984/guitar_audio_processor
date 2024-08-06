@@ -5,7 +5,7 @@ use work.processor_parameters_pkg.all;
 
 entity buffer_adder is
     generic (
-        BUFFER_2_SHIFT     : positive := 0
+        BUFFER_2_SHIFT     : positive := 1
     );
     port (
 
@@ -39,10 +39,10 @@ begin
             if buffer_in_valid_1 = '1' and buffer_in_valid_2 = '1' then
                 
                 -- format new buffers
-                working_buffer_L_1   <= signed(buffer_in(2 * MONO_BITDEPTH - 1 downto MONO_BITDEPTH));
-                working_buffer_R_1   <= signed(buffer_in(MONO_BITDEPTH - 1 downto 0));
-                working_buffer_L_2   <= signed(buffer_in(2 * MONO_BITDEPTH - 1 downto MONO_BITDEPTH));
-                working_buffer_R_2   <= signed(buffer_in(MONO_BITDEPTH - 1 downto 0));
+                working_buffer_L_1   <= signed(buffer_in_1(2 * MONO_BITDEPTH - 1 downto MONO_BITDEPTH));
+                working_buffer_R_1   <= signed(buffer_in_1(MONO_BITDEPTH - 1 downto 0));
+                working_buffer_L_2   <= signed(buffer_in_2(2 * MONO_BITDEPTH - 1 downto MONO_BITDEPTH));
+                working_buffer_R_2   <= signed(buffer_in_2(MONO_BITDEPTH - 1 downto 0));
 
                 -- output completed buffer
                 buffer_out_valid     <= '1';

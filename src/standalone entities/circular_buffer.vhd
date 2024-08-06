@@ -5,7 +5,7 @@ use work.processor_parameters_pkg.all;
 
 entity circular_buffer is
     generic (
-        BUFFER_RAM_DEPTH : natural := 1;
+        BUFFER_RAM_DEPTH : natural := 1
     );
     port (
 
@@ -14,8 +14,8 @@ entity circular_buffer is
         buffer_in        : in std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
         buffer_in_valid  : in std_logic;
 
-        buffer_out       : in std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
-        buffer_out_valid : in std_logic;
+        buffer_out       : out std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+        buffer_out_valid : out std_logic
     );
 end entity circular_buffer;
 
@@ -32,7 +32,7 @@ begin
             if buffer_in_valid = '1' then
                 
                 address          <= address + 1;
-                buffer_out       <= buffer_ram(to_integer(address))
+                buffer_out       <= buffer_ram(to_integer(address));
                 buffer_out_valid <= '1';
 
                 buffer_ram(to_integer(address)) <= buffer_in;
