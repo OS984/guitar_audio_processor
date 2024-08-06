@@ -116,19 +116,7 @@ begin
 
     ---------------------- PROCESSING -----------------------
     
-    softlimiter_processor : entity work.soft_limiter
-    generic map (
-        LIMIT => (25 => '1', others => '0')
-    )
-    port map (
-        sclk             => sclk,
-
-        buffer_in        => buffered_input,
-        buffer_in_valid  => buffered_input_valid,
-
-        buffer_out       => softlimiter_output,
-        buffer_out_valid => softlimiter_output_valid
-    );
+    
     
     -------------------------- BYPASS -----------------------------
     bypass_mux : process

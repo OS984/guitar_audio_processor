@@ -60,6 +60,7 @@ begin
                 operation_completed <= '1';
 
             end if;    
+            
         end if;
     end process;
     
