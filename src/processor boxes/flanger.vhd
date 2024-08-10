@@ -24,16 +24,10 @@ architecture rtl of flanger is
     signal buffer_in_valid_r    : std_logic;
 begin
     
-    align_w_delay_buf : process(sclk)
-    begin
-        buffer_in_r       <= buffer_in;
-        buffer_in_valid_r <= buffer_in_valid;
-    end process;
-
     delay_line_inst : entity work.circular_buffer
     generic map (
-        -- roughly 1 ms delay
-        BUFFER_RAM_DEPTH => 45
+        -- roughly 50 ms delay
+        BUFFER_RAM_DEPTH => 900
     )
     port map (
         
@@ -52,8 +46,8 @@ begin
         
         sclk              => sclk,
 
-        buffer_in_1       => buffer_in_r,
-        buffer_in_valid_1 => buffer_in_valid_r,
+        buffer_in_1       => buffer_in,
+        buffer_in_valid_1 => buffer_in_valid,
 
         buffer_in_2       => delayed_buffer,
         buffer_in_valid_2 => delayed_buffer_valid,

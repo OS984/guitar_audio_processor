@@ -102,31 +102,32 @@ begin
 
     ---------------------- PROCESSING -----------------------
     
-    flanging_inst : entity work.flanger
+    flanger_inst : entity work.flanger
     port map (
-        sclk             => sclk, 
+        sclk => sclk,
+    
+        buffer_in => buffered_input,
+        buffer_in_valid => buffered_input_valid,
 
-        buffer_in        => buffered_input,
-        buffer_in_valid  => buffered_input_valid,
-
-        buffer_out       => processing_output,
+        buffer_out => processing_output,
         buffer_out_valid => processing_output_valid
     );
     
     -------------------------- BYPASS -----------------------------
-    bypass_mux : process
+    bypass_mux : process(sclk)
     begin
-
-        -- always kill unused right channel
-        buffered_output(31 downto 0)  <= (others => '0');
+        if rising_edge(sclk) then
+            -- always kill unused right channel
+            buffered_output(31 downto 0)  <= (others => '0');
         
-        if board_switch = '1' then
-            buffered_output(63 downto 32) <= buffered_input(63 downto 32);
-            buffered_output_valid <= buffered_input_valid;
-        else
-            buffered_output(63 downto 32) <= processing_output(63 downto 32);
-            buffered_output_valid <= processing_output_valid;
-        end if;
+            if board_switch = '1' then
+                buffered_output(63 downto 32) <= buffered_input(63 downto 32);
+                buffered_output_valid <= buffered_input_valid;
+            else
+                buffered_output(63 downto 32) <= processing_output(63 downto 32);
+                buffered_output_valid <= processing_output_valid;
+            end if;
+    end if;
     end process;
     
 
