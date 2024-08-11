@@ -11,7 +11,7 @@ entity fancy_circular_buffer is
 
         sclk             : in std_logic;
 
-        depth_reduction  : in natural;
+        depth_reduction  : in natural range 0 to MAX_BUFFER_RAM_DEPTH - 1;
 
         buffer_in        : in std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
         buffer_in_valid  : in std_logic;
@@ -25,11 +25,11 @@ end entity fancy_circular_buffer;
 architecture rtl of fancy_circular_buffer is
     type buffer_ram_t is array (0 to MAX_BUFFER_RAM_DEPTH - 1) of std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
     
-    signal buffer_ram     : buffer_ram_t                            := (others => (others => '0'));
+    signal buffer_ram     : buffer_ram_t := (others => (others => '0'));
     signal working_buffer : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal re             : std_logic := '0';
-    signal address        : integer   := 0;
-    signal working_depth  : integer   := MAX_BUFFER_RAM_DEPTH;
+    signal address        : natural range 0 to MAX_BUFFER_RAM_DEPTH := 0;
+    signal working_depth  : natural range 0 to MAX_BUFFER_RAM_DEPTH := MAX_BUFFER_RAM_DEPTH;
 begin
     
     read_writing_proc : process(sclk)
