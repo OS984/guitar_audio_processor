@@ -22,12 +22,13 @@ architecture rtl of flanger is
     signal delayed_buffer_valid : std_logic := '0';
     signal buffer_in_r          : std_logic_vector(buffer_in'range);
     signal buffer_in_valid_r    : std_logic;
+    signal triangle_mod_out     : natural range 0 to 1000;
 begin
     
-    delay_line_inst : entity work.triangle_generator
+    triangle_gen_inst : entity work.triangle_generator
     generic map (
-        UPDATE_PERIOD    => 100, 
-        MAX_DEPTH        => 1000,
+        UPDATE_PERIOD    => 1000, 
+        MAX_DEPTH        => 998,
         UPDATE_INCREMENT => 1
     )
     port map (

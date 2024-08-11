@@ -102,24 +102,13 @@ begin
     );
 
     ---------------------- PROCESSING -----------------------
-    
-    softlimiter_inst : entity work.soft_limiter
-    port map (
-        sclk => sclk,
-    
-        buffer_in => buffered_input,
-        buffer_in_valid => buffered_input_valid,
-
-        buffer_out => softlimiter_input,
-        buffer_out_valid => softlimiter_input_valid
-    );
 
     flanger_inst : entity work.flanger
     port map (
         sclk => sclk,
     
-        buffer_in => softlimiter_input,
-        buffer_in_valid => softlimiter_input_valid,
+        buffer_in => buffered_input,
+        buffer_in_valid => buffered_input_valid,
 
         buffer_out => processing_output,
         buffer_out_valid => processing_output_valid

@@ -8,17 +8,17 @@ entity triangle_generator is
         UPDATE_PERIOD    : natural;
         UPDATE_INCREMENT : natural;
         MAX_DEPTH        : natural
-    )
+    );
     port (
         sclk            : in std_logic;
         buffer_in_valid : in std_logic;
-        wave_output     : out natural range 0 to MAX_DEPTH
+        wave_output     : out natural range 0 to MAX_DEPTH - 1
     );
 end entity triangle_generator;
 
 architecture rtl of triangle_generator is
     signal buffer_count : natural range 0 to UPDATE_PERIOD - 1;
-    signal amplitude    : natural range 0 to MAX_DEPTH;
+    signal amplitude    : natural range 0 to MAX_DEPTH - 1;
     signal increment_d  : std_logic := '0';
 begin
     
@@ -38,31 +38,33 @@ begin
     wave_forming_proc : process(sclk)
     begin
         if rising_edge(sclk) then
-            if buffer_count = UPDATE_PERIOD - 1 then
-                
-                case increment_d is
-                    
-                    -- upwards section
-                    when '0'    =>
-                        amplitude <= amplitude + UPDATE_INCREMENT;
-                        if amplitude = MAX_DEPTH - UPDATE_INCREMENT then
-                            increment_d <= '1';
-                        end if; 
-                        
-                    -- downwards section
-                    when '1'    =>
-                        amplitude <= amplitude - UPDATE_INCREMENT;
-                        if amplitude = UPDATE_INCREMENT then
+            if buffer_in_valid = '1' then
+                if buffer_count = UPDATE_PERIOD - 1 then
+
+                    case increment_d is
+
+                        -- upwards section
+                        when '0'    =>
+                            amplitude <= amplitude + UPDATE_INCREMENT;
+                            if amplitude = MAX_DEPTH - UPDATE_INCREMENT then
+                                increment_d <= '1';
+                            end if; 
+
+                        -- downwards section
+                        when '1'    =>
+                            amplitude <= amplitude - UPDATE_INCREMENT;
+                            if amplitude = UPDATE_INCREMENT then
+                                increment_d <= '0';
+                            end if; 
+
+                        -- shouldn't happen but let's pander to VHDL's sadistic needs
+                        when others =>
                             increment_d <= '0';
-                        end if; 
 
-                    -- shouldn't happen but let's pander to VHDL's sadistic needs
-                    when others =>
-                        increment_d <= '0';
-
-                end case;
+                    end case;
 
 
+                end if;
             end if;
         end if;
     end process;
