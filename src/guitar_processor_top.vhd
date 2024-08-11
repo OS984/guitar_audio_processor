@@ -32,7 +32,8 @@ architecture rtl of guitar_processor_top is
     signal buffered_input_valid    : std_logic := '0';
     signal buffered_output         : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal buffered_output_valid   : std_logic := '0';
-
+    signal softlimiter_input       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+    signal softlimiter_input_valid : std_logic;
     signal processing_output       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
     signal processing_output_valid : std_logic;
 
@@ -102,16 +103,29 @@ begin
 
     ---------------------- PROCESSING -----------------------
     
-    flanger_inst : entity work.flanger
+    softlimiter_inst : entity work.soft_limiter
     port map (
         sclk => sclk,
     
         buffer_in => buffered_input,
         buffer_in_valid => buffered_input_valid,
 
+        buffer_out => softlimiter_input,
+        buffer_out_valid => softlimiter_input_valid
+    );
+
+    flanger_inst : entity work.flanger
+    port map (
+        sclk => sclk,
+    
+        buffer_in => softlimiter_input,
+        buffer_in_valid => softlimiter_input_valid,
+
         buffer_out => processing_output,
         buffer_out_valid => processing_output_valid
     );
+
+    
     
     -------------------------- BYPASS -----------------------------
     bypass_mux : process(sclk)

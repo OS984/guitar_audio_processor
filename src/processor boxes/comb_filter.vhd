@@ -3,7 +3,7 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 use work.processor_parameters_pkg.all;
 
-entity flanger is
+entity comb_filter is
     port (
 
         sclk             : in std_logic;
@@ -15,9 +15,9 @@ entity flanger is
         buffer_out_valid : out std_logic
 
     );
-end entity flanger;
+end entity comb_filter;
 
-architecture rtl of flanger is
+architecture rtl of comb_filter is
     signal delayed_buffer       : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0) := (others => '0');
     signal delayed_buffer_valid : std_logic := '0';
     signal buffer_in_r          : std_logic_vector(buffer_in'range);
@@ -26,8 +26,7 @@ begin
     
     delay_line_inst : entity work.circular_buffer
     generic map (
-        -- roughly 50 ms delay
-        BUFFER_RAM_DEPTH => 900
+        BUFFER_RAM_DEPTH => 100
     )
     port map (
         
