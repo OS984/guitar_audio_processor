@@ -17,8 +17,8 @@ entity triangle_generator is
 end entity triangle_generator;
 
 architecture rtl of triangle_generator is
-    signal buffer_count : natural range 0 to UPDATE_PERIOD - 1;
-    signal amplitude    : natural range 0 to MAX_DEPTH - 1;
+    signal buffer_count : natural range 0 to UPDATE_PERIOD - 1 := 0;
+    signal amplitude    : natural range 0 to MAX_DEPTH - 1 := 0;
     signal increment_d  : std_logic := '0';
 begin
     

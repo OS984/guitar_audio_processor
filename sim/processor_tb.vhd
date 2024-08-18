@@ -19,8 +19,9 @@ architecture rtl of processor_tb is
     signal buffered_output_valid  : std_logic := '0';
     signal test_buffer            : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
     signal test_valid             : std_logic;
-    signal test_out            : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
-    signal test_out_valid             : std_logic;
+    signal test_out               : std_logic_vector(2 * MONO_BITDEPTH - 1 downto 0);
+    signal test_out_valid         : std_logic;
+    signal wave_output            : natural range 0 to 15;
 begin
 
     -- set stuff to test
@@ -73,16 +74,27 @@ begin
         valid         => test_valid
     );
 
-    circ_buff_inst : entity work.circular_buffer
+    triangle_gen_inst : entity work.triangle_generator
     generic map (
-        BUFFER_RAM_DEPTH => 64
+        UPDATE_PERIOD    => 12,
+        UPDATE_INCREMENT => 1,
+        MAX_DEPTH        => 4 
+    )
+    port map (
+        sclk             => sclk,
+        buffer_in_valid  => test_valid,
+        wave_output      => wave_output
+    );
+
+    fancy_buffer_inst : entity work.fancy_circular_buffer
+    generic map (
+        MAX_BUFFER_RAM_DEPTH => 6
     )
     port map (
         sclk => sclk,
-
+        depth_reduction => wave_output,
         buffer_in => test_buffer,
         buffer_in_valid => test_valid,
-
         buffer_out => test_out,
         buffer_out_valid => test_out_valid
     );
